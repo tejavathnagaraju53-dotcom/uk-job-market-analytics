@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK Job Market Analytics &amp; Skill Demand Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Dark Navy Header -->
+  <header class="bg-slate-900 text-white shadow-lg border-b border-teal-600/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-block w-3 h-3 rounded-full bg-teal-400"></span>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+            UK Job Market Analytics &amp; Skill Demand Dashboard
+          </h1>
+        </div>
+        <p class="text-slate-300 text-sm mt-1">
+          Employment Trends, Regional Salaries (£) &amp; Technical Skill Insights
+        </p>
+      </div>
+      <div class="bg-slate-800/90 border border-slate-700 rounded-lg px-4 py-2.5 text-xs sm:text-sm">
+        <div class="flex flex-wrap gap-x-4 gap-y-1">
+          <span><strong class="text-teal-400">Student:</strong> Nagaraju Tejavath</span>
+          <span><strong class="text-teal-400">ID:</strong> U2853924</span>
+        </div>
+        <div class="text-slate-400 text-xs mt-0.5">Academic Supervisor Project Submission</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <!-- Filter Bar -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 flex-grow">
+        <div>
+          <label for="filter-region" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Filter by UK Region</label>
+          <select id="filter-region" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="All">All UK Regions</option>
+            <option value="London">London</option>
+            <option value="Manchester">Manchester</option>
+            <option value="Birmingham">Birmingham</option>
+            <option value="Leeds">Leeds</option>
+            <option value="Bristol">Bristol</option>
+            <option value="Edinburgh">Edinburgh</option>
+            <option value="Cambridge">Cambridge</option>
+          </select>
+        </div>
+        <div>
+          <label for="filter-industry" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">Filter by Industry</label>
+          <select id="filter-industry" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="All">All Industries</option>
+            <option value="Technology & Software">Technology &amp; Software</option>
+            <option value="Data & AI">Data &amp; AI</option>
+            <option value="Finance & FinTech">Finance &amp; FinTech</option>
+            <option value="Healthcare & Life Sciences">Healthcare &amp; Life Sciences</option>
+            <option value="Engineering & Manufacturing">Engineering &amp; Manufacturing</option>
+            <option value="Retail & E-Commerce">Retail &amp; E-Commerce</option>
+          </select>
+        </div>
+      </div>
+      <button id="apply-filters-btn" class="bg-teal-600 hover:bg-teal-700 text-white font-semibold px-5 py-2 rounded-lg text-sm transition">
+        Apply Filters
+      </button>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="bg-slate-900 text-white rounded-xl p-5 shadow-sm">
+        <div class="text-xs font-semibold uppercase tracking-wider text-teal-400">Analysed Vacancies</div>
+        <div id="kpi-vacancies" class="text-3xl font-extrabold mt-2">1,500</div>
+        <div class="text-xs text-slate-400 mt-1">Cleaned UK job listings</div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mean UK Salary</div>
+        <div id="kpi-salary" class="text-3xl font-extrabold text-slate-900 mt-2">£53,420</div>
+        <div class="text-xs text-teal-600 font-medium mt-1">Across all regions &amp; levels</div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Top Hiring Hub</div>
+        <div id="kpi-region" class="text-3xl font-extrabold text-slate-900 mt-2">London</div>
+        <div class="text-xs text-slate-500 mt-1">28% of national demand</div>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-200">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">#1 In-Demand Skill</div>
+        <div id="kpi-skill" class="text-3xl font-extrabold text-teal-600 mt-2">Python</div>
+        <div class="text-xs text-slate-500 mt-1">Most requested technical skill</div>
+      </div>
+    </section>
+
+    <!-- Interactive Charts Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-1">Top 10 In-Demand Technical Skills</h2>
+        <p class="text-xs text-slate-500 mb-4">Frequency across active UK vacancy descriptions</p>
+        <canvas id="skillsChart" height="210"></canvas>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-1">Average Salary by UK Region (£)</h2>
+        <p class="text-xs text-slate-500 mb-4">Mean annual compensation across major UK cities</p>
+        <canvas id="regionSalaryChart" height="210"></canvas>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-1">Hiring Demand by Industry</h2>
+        <p class="text-xs text-slate-500 mb-4">Share of job vacancies per sector</p>
+        <canvas id="industryChart" height="210"></canvas>
+      </div>
+
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-base font-semibold text-slate-900 mb-1">Monthly UK Hiring Trend</h2>
+        <p class="text-xs text-slate-500 mb-4">Vacancy posting volume across the calendar year</p>
+        <canvas id="trendChart" height="210"></canvas>
+      </div>
+    </section>
+
+    <!-- Job Listings Table -->
+    <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="text-base font-semibold text-slate-900">Sample Cleaned UK Job Vacancies</h2>
+          <p class="text-xs text-slate-500">Explore roles, regional salaries, and required skill stacks</p>
+        </div>
+        <span id="table-count" class="text-xs font-medium bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-md">Showing 8 roles</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <th class="py-3 pr-4">Job Title</th>
+              <th class="py-3 px-4">Industry</th>
+              <th class="py-3 px-4">Region</th>
+              <th class="py-3 px-4">Salary (£)</th>
+              <th class="py-3 pl-4">Required Skills</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Disclaimer -->
+    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+      <strong>Academic Disclaimer:</strong> This dashboard is an academic data analytics prototype created for employability and skill-demand exploration.
+    </div>
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 text-xs py-4 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <span>&copy; 2026 Nagaraju Tejavath (U2853924) &mdash; UK Job Market Analytics &amp; Skill Demand Dashboard</span>
+      <span>Built with Python, Pandas, Flask, Chart.js &amp; Tailwind CSS</span>
+    </div>
+  </footer>
+
+  <script>
+    const defaultData = {
+      skills: { labels: ["Python", "SQL", "AWS", "Excel", "Machine Learning", "Pandas", "Tableau", "Power BI", "JavaScript", "Docker"], counts: [640, 580, 410, 390, 355, 340, 295, 280, 260, 230] },
+      regions: { labels: ["London", "Cambridge", "Bristol", "Edinburgh", "Manchester", "Leeds", "Birmingham"], salaries: [66800, 61200, 54300, 52900, 50400, 48200, 47900] },
+      industries: { labels: ["Technology & Software", "Data & AI", "Finance & FinTech", "Healthcare & Life Sciences", "Engineering & Manufacturing", "Retail & E-Commerce"], counts: [375, 300, 270, 225, 180, 150] },
+      trends: { labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], counts: [118, 125, 134, 129, 132, 121, 114, 110, 138, 142, 124, 113] },
+      listings: [
+        { job_title: "Senior Data Specialist", industry: "Data & AI", region: "London", salary_gbp: 78500, required_skills: "Python, SQL, Machine Learning" },
+        { job_title: "Mid-Level Technology Specialist", industry: "Technology & Software", region: "Manchester", salary_gbp: 52000, required_skills: "Python, JavaScript, AWS" },
+        { job_title: "Senior Finance Specialist", industry: "Finance & FinTech", region: "London", salary_gbp: 82400, required_skills: "Python, SQL, Risk Modeling" },
+        { job_title: "Junior Data Specialist", industry: "Data & AI", region: "Bristol", salary_gbp: 42500, required_skills: "Python, Pandas, Power BI" },
+        { job_title: "Mid-Level Healthcare Specialist", industry: "Healthcare & Life Sciences", region: "Cambridge", salary_gbp: 51800, required_skills: "Python, R, Statistics" },
+        { job_title: "Mid-Level Engineering Specialist", industry: "Engineering & Manufacturing", region: "Birmingham", salary_gbp: 44600, required_skills: "Python, SQL, CAD" },
+        { job_title: "Senior Technology Specialist", industry: "Technology & Software", region: "Edinburgh", salary_gbp: 69400, required_skills: "Python, Docker, AWS" },
+        { job_title: "Junior Retail Specialist", industry: "Retail & E-Commerce", region: "Leeds", salary_gbp: 31500, required_skills: "SQL, Excel, Tableau" }
+      ]
+    };
+
+    new Chart(document.getElementById("skillsChart"), {
+      type: "bar",
+      data: {
+        labels: defaultData.skills.labels,
+        datasets: [{ label: "Job Mentions", data: defaultData.skills.counts, backgroundColor: "#0d9488", borderRadius: 6 }]
+      },
+      options: { indexAxis: "y", plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("regionSalaryChart"), {
+      type: "bar",
+      data: {
+        labels: defaultData.regions.labels,
+        datasets: [{ label: "Avg Salary (£)", data: defaultData.regions.salaries, backgroundColor: "#0f172a", borderRadius: 6 }]
+      },
+      options: { plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById("industryChart"), {
+      type: "doughnut",
+      data: {
+        labels: defaultData.industries.labels,
+        datasets: [{
+          data: defaultData.industries.counts,
+          backgroundColor: ["#0f172a", "#0d9488", "#14b8a6", "#334155", "#64748b", "#94a3b8"]
+        }]
+      }
+    });
+
+    new Chart(document.getElementById("trendChart"), {
+      type: "line",
+      data: {
+        labels: defaultData.trends.labels,
+        datasets: [{
+          label: "Monthly Vacancies",
+          data: defaultData.trends.counts,
+          borderColor: "#0d9488",
+          backgroundColor: "rgba(13, 148, 136, 0.15)",
+          fill: true,
+          tension: 0.35
+        }]
+      },
+      options: { plugins: { legend: { display: false } } }
+    });
+
+    function renderListings(rows) {
+      const tbody = document.getElementById("jobs-tbody");
+      tbody.innerHTML = "";
+      document.getElementById("table-count").textContent = `Showing ${rows.length} roles`;
+      rows.forEach((r) => {
+        const badges = r.required_skills.split(",").map(s =>
+          `<span class="inline-block bg-teal-50 text-teal-800 border border-teal-200 text-xs px-2 py-0.5 rounded mr-1 mb-1">${s.trim()}</span>`
+        ).join("");
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 pr-4 font-medium text-slate-900">${r.job_title}</td>
+            <td class="py-3 px-4">${r.industry}</td>
+            <td class="py-3 px-4">${r.region}</td>
+            <td class="py-3 px-4 font-semibold text-slate-900">£${Number(r.salary_gbp).toLocaleString("en-GB")}</td>
+            <td class="py-3 pl-4">${badges}</td>
+          </tr>`;
+      });
+    }
+
+    renderListings(defaultData.listings);
+
+    document.getElementById("apply-filters-btn").addEventListener("click", () => {
+      const reg = document.getElementById("filter-region").value;
+      const ind = document.getElementById("filter-industry").value;
+      const filtered = defaultData.listings.filter(item =>
+        (reg === "All" || item.region === reg) && (ind === "All" || item.industry === ind)
+      );
+      renderListings(filtered);
+    });
+  </script>
+</body>
+</html>
